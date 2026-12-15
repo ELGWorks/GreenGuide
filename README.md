@@ -1,5 +1,7 @@
 # SPA Business Website Template
 
+> **This repository is a mock-up / example site ("GreenGuide", a plant, terrarium and seed shop) built with the SPA template, to show clients what the template can do.** The business, prices, reviews, FAQ, address and phone number are all made up. The template itself is described below; the GreenGuide-specific parts are listed under "The GreenGuide example".
+
 A single-page business website: **Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4**, with Lenis smooth scrolling. One page, many sections, light/dark theme, SEO-ready, responsive from desktops down to 200px smart watches.
 
 > **For humans and AI assistants: read this first.**
@@ -12,8 +14,32 @@ A single-page business website: **Next.js 16 (App Router) + React 19 + TypeScrip
 
 - **Contact form email sending is NOT implemented.** Form, validation, consent checkbox, spam trap and rate limit all work, but nothing is delivered. Visitors see "Messaging is temporarily unavailable. Please email us at ..." (HTTP 503). To finish: fill in `deliverMessage()` in `src/lib/contact-delivery.ts` (Resend, Web3Forms, Formspree or SMTP), add the provider to `privacy.thirdParties` in `site.ts`, and test a real submission.
 - **Reviews, FAQ, map and sample photos are mock-ups.** Replace with real content or switch the section off. Never publish invented reviews.
-- **Section backgrounds are plain.** Per-client graphic or gradient backgrounds are planned: edit `src/components/ui/Section.tsx` and the colour tokens in `src/app/globals.css`.
+- **Section backgrounds are optional and minimal.** See "Section backdrops" below.
 - **A custom 3D logo** is not built. The hero visual slot is `src/components/sections/HeroVisual.tsx`. A 3D terrarium demo exists (`hero.visual: "terrarium"`); copy `src/components/webgl/` as the pattern for another WebGL visual.
+
+## The GreenGuide example
+
+What was added on top of the base template for this mock-up. Every part is driven by `src/config/site.ts`.
+
+- **Poster hero** (`hero.layout: "poster"`): a full-screen photo (`hero.backdrop`, e.g. `{ src: "/background.webp", alt: "", width: 1920, height: 1080 }`, `null` = plain dark green), a huge headline bottom-left with the word "green" in the brand colour, and the 3D terrarium on the right. The header floats over it (transparent, white text) until the page scrolls, then turns solid. The photo is shown as it is, with no dark overlay; to add one back for text legibility, put a gradient `div` after the `<Image>` in `Hero.tsx`.
+- **Catalog sections** `plants`, `terrariums`, `seeds` (components `Plants.tsx`, `Terrariums.tsx`, `Seeds.tsx`, sharing `components/catalog/CatalogGrid.tsx`). Each item is `{ name, note, price?, image? }`. Photos live in `public/plants/`, `public/terrariums/` and `public/seeds/` (plants and seeds 4:5, terrariums 1:1). An item with no `image` shows a built-in mock illustration (`components/ui/MockArt.tsx`, inline SVG), so a missing photo can be skipped while building.
+- **Inside** (`inside`): the brand story plus three care-guide cards (placeholder text; a natural home for V2 blog posts).
+- **Stacked menu label:** a `navLabel` containing a line break (`"Inside\nGreenGuide"`) stacks on two lines and shows the last line in the brand colour (`components/ui/NavLabel.tsx`). Deep green is used on a light header so it stays readable.
+- **Brand:** `#c1ff72` lime, black text on it, `corners: "sharp"`, starting theme `dark`. The header CTA uses the boxed `outline` button variant.
+- **Light mode** is a soft sage page (`--ink: #eef4e4`) with white cards, not plain white. Edit the tokens in `globals.css`.
+- The About, Services and Gallery sections are switched off in this example (still in the template).
+
+## Section backdrops
+
+Quiet CSS-only patterns (no images, no JavaScript) that fade out at the top and bottom of their section. Add one to a section with `<Section ... className="deco deco-dots">`:
+
+| Class | Look | Used on |
+| --- | --- | --- |
+| `deco deco-dots` | Faint dot grid | Terrariums |
+| `deco deco-glow` | Soft brand-colour glow in two corners | Inside, Contact |
+| `deco deco-waves` | Flowing wave lines | FAQ |
+
+Strengths for light and dark mode are the `--deco-*` variables in `globals.css`. Plants, Seeds, Reviews and Location are plain on purpose so the page is not over-decorated.
 
 ## Quick start
 
@@ -31,6 +57,8 @@ Needs Node 20.9+. Always use `npm run ...` (not bare `next`). After replacing im
 ```
 📁 spa-template
 ├📁 public                      Static files served as-is
+│├🖼 background.webp            Poster hero background photo
+│├📁 plants · terrariums · seeds  Product photos for the catalog sections
 │├🖼 about.jpg                  About photo (landscape 3:2)
 │├📁 gallery                    photo-1..6.jpg gallery images (4:3)
 │└📁 reviews                    customer-1..3.jpg sample review photos
@@ -58,19 +86,25 @@ Needs Node 20.9+. Always use `npm run ...` (not bare `next`). After replacing im
 │││├📄 ThemeToggle.tsx          Light/dark button (client)
 │││├📄 ThemeScript.tsx          Inline script that sets the theme before first paint (no flash)
 │││├📄 BrandStyle.tsx          Turns brand colours + corners from site.ts into CSS variables
-│││└📄 SmoothScroll.tsx        Lenis smooth scroll + menu-link glide (client)
+│││├📄 SmoothScroll.tsx        Lenis smooth scroll + menu-link glide (client)
+│││└📄 HeaderScroll.tsx        Switches the floating header from see-through to solid on scroll (client)
 ││├📁 sections                  One file per page section; each reads its text from site.ts
-│││├📄 Hero.tsx                 Headline, buttons, visual on the right (stacked on tablets/phones)
+│││├📄 Hero.tsx                 Headline, buttons, visual on the right (stacked on tablets/phones); poster layout with background photo
+│││├📄 Plants.tsx · Terrariums.tsx · Seeds.tsx   Catalog sections (product cards)
+│││├📄 Inside.tsx               Story + care-guide cards
 │││├📄 HeroVisual.tsx          Hero right side: terrarium (if selected), else photo, else client logo, else placeholder
 │││└📄 About.tsx · Services.tsx · Gallery.tsx · Testimonials.tsx · Faq.tsx · Location.tsx · Contact.tsx
 ││├📁 ui                        Small reusable pieces
-│││├📄 Section.tsx             Wrapper: full-screen height, heading near the top
+│││├📄 Section.tsx             Wrapper: full-screen height on desktop only (1024px+), heading near the top
+│││├📄 MockArt.tsx             Placeholder illustrations (plants, terrariums, seed packets) as inline SVG
+│││├📄 NavLabel.tsx            Menu label; a line break stacks it and colours the last line
 │││├📄 SectionHeading.tsx      Centred section name + one description line
-│││└📄 Button.tsx · Container.tsx · Logo.tsx · ServiceIcon.tsx · SocialIcons.tsx
+│││└📄 Button.tsx (primary, secondary, ghost, outline) · Container.tsx · Logo.tsx · ServiceIcon.tsx · SocialIcons.tsx
 ││├📁 webgl                     Optional 3D hero visual (three.js, lazy-loaded, no image files)
 │││├📄 terrarium-scene.ts       The scene: jar, cork, pebbles, soil, moss, driftwood, ferns, vine
 │││├📄 TerrariumCanvas.tsx      Mounts it: follows the cursor, pauses off-screen, respects reduced motion (client)
 │││└📄 TerrariumVisual.tsx      Lazy loader used by HeroVisual (client)
+││├📁 catalog/CatalogGrid.tsx   Product cards for Plants / Terrariums / Seeds
 ││├📁 gallery/GalleryGrid.tsx   Image grid + lightbox popup (client)
 ││├📁 contact/ContactForm.tsx   The form with validation and consent checkbox (client)
 ││├📁 location/MapEmbed.tsx     Drawn sample map; optional real map loaded after a tap (client)
@@ -90,9 +124,9 @@ Needs Node 20.9+. Always use `npm run ...` (not bare `next`). After replacing im
 ## How the page is built
 
 - `page.tsx` renders `Header`, `Hero`, then every section turned **on** in `site.ts` (`sections`), in the fixed order from `lib/sections.ts`, then `Footer`.
-- Order: **Home, About, Services, Gallery, Reviews, FAQ, Location, Contact.**
+- Order: **Home, Plants, Terrariums, Seeds, Inside, About, Services, Gallery, Reviews, FAQ, Location, Contact.**
 - Each section's id is its key (`#about`, `#faq`...). Links, header menu, footer menu and buttons are built from the enabled list. Buttons that point to a switched-off section hide themselves.
-- Every section is at least one screen tall (minus the sticky header) with its name near the top.
+- On desktop (1024px and up) every section is at least one screen tall (minus the sticky header) with its name near the top. On phones and tablets sections are only as tall as their content.
 - Header links come from `header.links` in `site.ts` (default About, Services, Gallery) plus the CTA button. The footer lists everything.
 
 ## Setting up a new client (about 15 minutes)
@@ -113,10 +147,12 @@ Needs Node 20.9+. Always use `npm run ...` (not bare `next`). After replacing im
 | `brand.corners` | `"smooth"` (default, pill buttons, round cards), `"soft"` or `"sharp"` |
 | `logo` | `{ image: null, showName: true }` draws a letter badge. Or `{ image: { src: "/logo.svg", width, height } }`. The logo also fills the hero's right side. |
 | `theme.default` | `"system"`, `"light"` or `"dark"` starting theme |
-| `sections` | true/false per section |
+| `sections` | true/false per section (`plants`, `terrariums`, `seeds`, `inside`, `about`, `services`, `gallery`, `testimonials`, `faq`, `location`, `contact`) |
+| `plants` / `terrariums` / `seeds` `.items[]` | `{ name, note, price?, image?: { src, alt, width, height } }`; no `image` shows the mock illustration |
+| `inside` | `paragraphs` and `guides: { tag, title, summary }[]` |
 | `header.links` | Which sections appear in the top bar (keep 3 to 4) |
 | `cta` | Header and mobile-menu button; hides if its target section is off |
-| `hero.layout` | `"split"` (text left, visual right) or `"centered"`; `hero.image` optional photo |
+| `hero.layout` | `"split"` (text left, visual right), `"centered"` or `"poster"` (full-screen photo, huge headline, floating header); `hero.image` optional photo; `hero.backdrop` the poster's background photo |
 | `hero.visual` | `"default"` (photo / logo / placeholder) or `"terrarium"` (interactive WebGL terrarium, slow spin and leans toward the cursor, loads lazily, falls back if WebGL is missing) |
 | `business.hours` | Shown in Location and sent to Google (`schema` like `Mo-Sa 09:00-18:00`) |
 | `location.mapEmbedUrl` | Optional Google Maps embed link; loads only after "Show map" is tapped |
