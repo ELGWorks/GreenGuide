@@ -1,0 +1,301 @@
+@import "tailwindcss";
+
+/* Registering the theme variables as typed properties lets the browser animate them,
+   so switching light/dark fades everything smoothly (gradients included).
+   --brand and --brand-dark are set from src/config/site.ts by components/layout/BrandStyle.tsx. */
+@property --brand {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2563eb;
+}
+
+@property --brand-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1e4fc4;
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f7f7f8;
+}
+
+@property --surface-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e4e4e7;
+}
+
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #52525b;
+}
+
+@property --fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #09090b;
+}
+
+@property --soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3f3f46;
+}
+
+/* Class-based theme switch: <html class="dark"> enables the dark palette. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Neutral design tokens (greys). The accent colour is NOT here:
+   it comes from src/config/site.ts (brand.light / brand.dark / brand.onColor).
+------------------------------------------------------------------- */
+:root {
+  --ink: #eef4e4; /* page background (soft sage, so light mode is not plain white) */
+  --surface: #ffffff; /* cards, footer */
+  --surface-2: #f7faf1; /* image wells and inputs */
+  --line: #d3dec3; /* borders */
+  --muted: #52525b; /* secondary text */
+  --fg: #09090b; /* main text */
+  --soft: #3f3f46; /* nav links */
+  --danger: #dc2626; /* form errors */
+  /* section backdrops (see .deco below) */
+  --deco-dot: rgb(34 94 48 / 0.3);
+  --deco-wave: rgb(34 94 48 / 0.22);
+  --deco-glow-a: color-mix(in oklab, var(--brand) 55%, transparent);
+  --deco-glow-b: color-mix(in oklab, var(--brand) 30%, transparent);
+}
+
+html.dark {
+  --ink: #0a0a0a;
+  --surface: #111111;
+  --surface-2: #181818;
+  --line: #262626;
+  --muted: #a3a3a3;
+  --fg: #fafafa;
+  --soft: #d4d4d4;
+  --danger: #f87171;
+  --deco-dot: rgb(255 255 255 / 0.11);
+  --deco-wave: rgb(255 255 255 / 0.13);
+  --deco-glow-a: color-mix(in oklab, var(--brand) 14%, transparent);
+  --deco-glow-b: color-mix(in oklab, var(--brand) 8%, transparent);
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-on-brand: var(--on-brand);
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-fg: var(--fg);
+  --color-soft: var(--soft);
+  --color-danger: var(--danger);
+
+  --radius-card: var(--r-card);
+  --radius-field: var(--r-field);
+  --radius-pill: var(--r-pill);
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Extra-small breakpoint so smart watches and tiny phones get their own tweaks */
+  --breakpoint-xs: 22rem;
+  --breakpoint-3xl: 112rem;
+}
+
+html {
+  /* Smooth light/dark fade (turned off automatically for reduced motion, see below) */
+  transition:
+    --brand 0.4s ease,
+    --brand-dark 0.4s ease,
+    --ink 0.4s ease,
+    --surface 0.4s ease,
+    --surface-2 0.4s ease,
+    --line 0.4s ease,
+    --muted 0.4s ease,
+    --fg 0.4s ease,
+    --soft 0.4s ease;
+  scroll-behavior: smooth;
+  /* Must equal the sticky header's content height (h-14 / sm:h-16 in Header.tsx).
+     Lenis and the browser both read this when jumping to a #section. */
+  scroll-padding-top: 3.5rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: var(--ink);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  min-width: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tailwind v4 resets buttons to the default arrow cursor; restore the hand on clickable things. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary,
+  input[type="checkbox"],
+  input[type="radio"],
+  label:has(input[type="checkbox"]),
+  label:has(input[type="radio"]) {
+    cursor: pointer;
+  }
+}
+
+/* Visible keyboard focus everywhere. (No border-radius here: the outline follows the element's own corners.) */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* Text fields get ONE ring: the border turns brand-coloured and thickens by 1px.
+   Without this, the outline above and the border would show as a double line. */
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 1px var(--color-brand);
+}
+
+/* Cards that are not clickable still react to the pointer: they lift slightly and their border picks up
+   the brand colour. Only on devices that really hover (so touch screens don't get stuck highlights),
+   and no pointer cursor because they are not links. */
+@media (hover: hover) {
+  .card-hover {
+    transition:
+      transform 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .card-hover:hover {
+    transform: scale(1.03);
+    border-color: color-mix(in oklab, var(--brand) 55%, var(--line));
+    box-shadow: 0 16px 36px -16px color-mix(in oklab, var(--brand) 45%, transparent);
+  }
+}
+
+/* FAQ: smooth open/close. Uses the modern ::details-content hook (Chrome, Edge, Safari 18.4+);
+   other browsers simply open instantly. Reduced motion is handled by the rule above. */
+:root {
+  interpolate-size: allow-keywords;
+}
+.faq-item::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.35s ease,
+    content-visibility 0.35s allow-discrete;
+}
+.faq-item[open]::details-content {
+  block-size: auto;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+@media (min-width: 40rem) {
+  html {
+    scroll-padding-top: 4rem;
+  }
+}
+
+/* Poster hero: anything on a dark photo-like backdrop reads in light text, whatever the theme.
+   The header uses the same palette while it floats over the hero (before the first scroll). */
+.on-dark,
+header[data-poster="true"][data-top="true"] {
+  --fg: #ffffff;
+  --soft: rgb(255 255 255 / 0.82);
+  --muted: rgb(255 255 255 / 0.72);
+  --line: rgb(255 255 255 / 0.28);
+}
+header[data-poster="true"][data-top="true"] {
+  --ink: #06180d;
+}
+
+/* Section backdrops: quiet, CSS-only patterns (no images, no JS). Add one class to a <Section className="...">.
+   Every one fades out at the top and bottom of its section, so there is never a hard edge. */
+.deco {
+  position: relative;
+  isolation: isolate;
+}
+.deco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 62%, transparent);
+}
+/* Dot grid */
+.deco-dots::before {
+  background-image: radial-gradient(var(--deco-dot) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+}
+/* Soft brand-colour glow in two corners */
+.deco-glow::before {
+  background:
+    radial-gradient(45% 50% at 95% 15%, var(--deco-glow-a), transparent 70%),
+    radial-gradient(40% 45% at 0% 85%, var(--deco-glow-b), transparent 70%);
+}
+/* Flowing wave lines (used for the FAQ). The wave tile is a mask, so the line colour follows the theme. */
+.deco-waves::before {
+  background: var(--deco-wave);
+  -webkit-mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='72'%3E%3Cpath d='M0 36C32 8 98 8 130 36S228 64 260 36' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/svg%3E"),
+    linear-gradient(to bottom, transparent, #000 28%, #000 62%, transparent);
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='72'%3E%3Cpath d='M0 36C32 8 98 8 130 36S228 64 260 36' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/svg%3E"),
+    linear-gradient(to bottom, transparent, #000 28%, #000 62%, transparent);
+  -webkit-mask-size: 260px 72px, 100% 100%;
+  mask-size: 260px 72px, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Accent line of a stacked menu label: the brand colour, but a deep green on a light header (lime is unreadable on pale backgrounds) */
+.nav-accent {
+  color: var(--brand);
+}
+html:not(.dark) header:not([data-top="true"]) .nav-accent {
+  color: color-mix(in oklab, var(--brand) 40%, #14532d);
+}
